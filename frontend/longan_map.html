@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Longan Map - ชื่อของคุณ</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2">🗺️ Longan Map Project</h1>
+            <p class="text-gray-600">ชื่อ-สกุล: <span class="font-semibold">ใส่ชื่อของคุณ</span></p>
+            <p class="text-gray-600">รหัสนักศึกษา: <span class="font-semibold">ใส่รหัสของคุณ</span></p>
+        </div>
+
+        <!-- Map Container -->
+        <div class="bg-white rounded-lg shadow-lg p-4">
+            <div id="map" class="h-[600px] rounded-lg"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mt-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">📍 ตำแหน่งที่เลือก</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="locationList"></div>
+        </div>
+    </div>
+
+    <script>
+        // กำหนดตำแหน่งต่างๆ (แก้ไขตามที่คุณต้องการ)
+        const locations = [
+            {
+                name: "มหาวิทยาลัยของคุณ",
+                lat: 18.7883,
+                lng: 98.9853,
+                info: "ชื่อ-สกุล: ชินกฤต_กันนุฬา<br>รหัส: 6604101321",
+                color: "blue"
+            }
+            
+        ];
+
+        // สร้างแผนที่
+        const map = L.map('map').setView([18.7883, 98.9853], 13);
+
+        // เพิ่ม Tile Layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // เพิ่ม Markers
+        const locationListDiv = document.getElementById('locationList');
+        
+        locations.forEach((location, index) => {
+            // สร้าง Custom Icon
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: ${location.color}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">${index + 1}</div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            // เพิ่ม Marker
+            const marker = L.marker([location.lat, location.lng], { icon: customIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="p-2">
+                        <h3 class="font-bold text-lg">${location.name}</h3>
+                        <p class="text-sm mt-2">${location.info}</p>
+                    </div>
+                `);
+
+            // เพิ่มรายการในตำแหน่ง
+            locationListDiv.innerHTML += `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-white text-sm font-bold mr-2" 
+                              style="background-color: ${location.color}">${index + 1}</span>
+                        <h3 class="font-bold text-gray-800">${location.name}</h3>
+                    </div>
+                    <p class="text-sm text-gray-600">${location.info}</p>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
