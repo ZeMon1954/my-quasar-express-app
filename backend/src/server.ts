@@ -7,6 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import taskRoutes from './routes/task.routes';
 
+import { prisma } from './prisma';
+
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,7 +21,35 @@ app.use(express.json());
 const logsDir = path.join(__dirname, '../logs');
 if (!fs.existsSync(logsDir)) fs.mkdirSync(logsDir, { recursive: true });
 
-app.get('/', (_req, res) => res.json({ message: 'API พร้อมใช้งาน', timestamp: new Date().toISOString() }));
+// Health check route with database status
+app.get('/', async (_req, res) => {
+  let dbStatus = 'disconnected';
+  let dbMessage = '';
+  
+  try {
+    // Test database connection
+    await prisma.$queryRaw`SELECT 1`;
+    dbStatus = 'connected';
+    dbMessage = 'เชื่อมต่อ Supabase สำเร็จ';
+  } catch (error) {
+    dbStatus = 'error';
+    dbMessage = error instanceof Error ? error.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้';
+  }
+
+  res.json({
+    message: 'API พร้อมใช้งาน',
+    stack: {
+      backend: 'Express + TypeScript + Prisma',
+      database: 'Supabase (PostgreSQL)',
+      frontend: 'Quasar (Vue.js)'
+    },
+    database: {
+      status: dbStatus,
+      message: dbMessage
+    },
+    timestamp: new Date().toISOString()
+  });
+});
 app.use('/api/tasks', taskRoutes);
 
 app.use((req, res) => {
